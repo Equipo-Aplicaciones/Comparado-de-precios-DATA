@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoreo de Precios · Usuarios</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{--bg:#f6f4f2;--panel:#fff;--ink:#1d2228;--muted:#5f6872;--line:#e2dfdb;--tar:#c8102e;--bad:#b3122b;--ok:#1e7a3c;--soft:#f1eeeb}
+@media (prefers-color-scheme:dark){:root{--bg:#15181c;--panel:#1d2126;--ink:#ebedf0;--muted:#9aa3ad;--line:#2f353c;--tar:#ff5a6e;--bad:#ff6b7f;--ok:#5fd08a;--soft:#252a30;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line);border-top:4px solid var(--tar)}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+header .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:26px;margin:0;line-height:1.05}
+h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:20px;margin:0 0 10px}
+nav{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+a{color:var(--tar)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+p.ayuda{margin:0 0 12px;color:var(--muted);font-size:14px}
+form.alta{display:grid;grid-template-columns:2fr 2fr 1fr auto;gap:8px;align-items:end}
+@media (max-width:720px){form.alta{grid-template-columns:1fr}}
+label{display:grid;gap:4px;font-weight:600;font-size:13px}
+input,select{font:inherit;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-width:0}
+button{font:600 14px Barlow,system-ui,sans-serif;border-radius:8px;padding:8px 12px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+button.pri{background:var(--tar);border-color:var(--tar);color:#fff}
+button.peligro{color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--tar);outline-offset:2px}
+.tabla{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.acc{white-space:nowrap;text-align:right}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.chip.ok{color:var(--ok)} .chip.no{color:var(--bad)}
+.msg{min-height:20px;font-weight:600;font-size:14px;margin-top:8px}
+.msg.ok{color:var(--ok)} .msg.err{color:var(--bad)}
+.aud{font-size:13px;color:var(--muted);max-height:320px;overflow:auto}
+.aud div{padding:4px 0;border-bottom:1px solid var(--line)}
+.aud b{color:var(--ink);font-weight:600}
+.roles{font-size:13px;color:var(--muted);margin:10px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Monitoreo de Precios · Usuarios</h1>
+  <nav><span id="yo"></span> · <a href="/">Volver al dashboard</a> · <a href="/logout">Salir</a></nav>
+</div></header>
+<main class="wrap">
+  <section>
+    <h2>Dar acceso</h2>
+    <p class="ayuda">La persona entra con su cuenta de Microsoft 365 (correo @tarragona.cl). Solo pueden entrar los correos de esta lista que estén activos.</p>
+    <form class="alta" id="alta">
+      <label>Correo<input name="correo" type="email" required placeholder="nombre@tarragona.cl" autocomplete="off"></label>
+      <label>Nombre<input name="nombre" placeholder="Nombre y apellido" autocomplete="off"></label>
+      <label>Rol<select name="rol"><option value="lector">Lector</option><option value="editor">Editor</option><option value="admin">Administrador</option></select></label>
+      <button class="pri" type="submit">Agregar</button>
+    </form>
+    <ul class="roles">
+      <li><b>Lector</b>: solo mira el dashboard.</li>
+      <li><b>Editor</b>: corrige lecturas, aprueba hallazgos y conclusiones y procesa fotos de SharePoint.</li>
+      <li><b>Administrador</b>: lo mismo que el editor y además administra usuarios.</li>
+    </ul>
+    <div class="msg" id="msg" role="status"></div>
+  </section>
+  <section>
+    <h2>Usuarios</h2>
+    <div class="tabla"><table>
+      <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Último ingreso</th><th></th></tr></thead>
+      <tbody id="filas"><tr><td colspan="6">Cargando…</td></tr></tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Auditoría</h2>
+    <div class="aud" id="aud"></div>
+  </section>
+</main>
+<script>
+(function () {
+  var yo = null;
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fecha = function (s) { return s ? new Date(s).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' }) : '—'; };
+  var NOMBRE_ROL = { admin: 'Administrador', editor: 'Editor', lector: 'Lector' };
+  function msg(t, tipo) { var m = $('#msg'); m.textContent = t || ''; m.className = 'msg ' + (tipo || ''); }
+  function api(metodo, cuerpo) {
+    return fetch('/api/admin/usuarios', { method: metodo, headers: { 'Content-Type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined, cache: 'no-store' })
+      .then(function (r) { if (r.status === 401) { location.href = '/login'; throw new Error('Sesión vencida'); } return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'Error'); return j; }); });
+  }
+  function pintar(j) {
+    yo = j.yo; $('#yo').textContent = yo;
+    $('#filas').innerHTML = j.usuarios.map(function (u) {
+      var bloqueado = u.fijo || u.id === yo;
+      var roles = ['lector', 'editor', 'admin'].map(function (r) { return '<option value="' + r + '"' + (u.rol === r ? ' selected' : '') + '>' + NOMBRE_ROL[r] + '</option>'; }).join('');
+      return '<tr data-id="' + esc(u.id) + '">' +
+        '<td>' + esc(u.nombre) + (u.fijo ? ' <span class="chip" title="Definido en el servidor (SSO_ADMINS)">fijo</span>' : '') + '</td>' +
+        '<td>' + esc(u.correo || u.id) + '</td>' +
+        '<td><select data-acc="rol" aria-label="Rol de ' + esc(u.nombre) + '"' + (bloqueado ? ' disabled' : '') + '>' + roles + '</select></td>' +
+        '<td><span class="chip ' + (u.activo ? 'ok' : 'no') + '">' + (u.activo ? 'Activo' : 'Desactivado') + '</span></td>' +
+        '<td>' + fecha(u.ultimo_ingreso) + '</td>' +
+        '<td class="acc">' + (bloqueado ? '' :
+          '<button type="button" data-acc="activo">' + (u.activo ? 'Desactivar' : 'Activar') + '</button> ' +
+          '<button type="button" class="peligro" data-acc="eliminar">Eliminar</button>') + '</td></tr>';
+    }).join('') || '<tr><td colspan="6">Sin usuarios.</td></tr>';
+    $('#aud').innerHTML = (j.auditoria || []).map(function (a) {
+      var det = a.usuario ? ' · ' + esc(a.usuario) : '';
+      if (a.rol) det += ' (' + esc(NOMBRE_ROL[a.rol] || a.rol) + ')';
+      if (a.despues) det += ' → ' + esc(NOMBRE_ROL[a.despues.rol] || a.despues.rol) + ', ' + (a.despues.activo ? 'activo' : 'desactivado');
+      if (a.via) det += ' · vía ' + esc(a.via);
+      if (a.motivo) det += ' · ' + esc(a.motivo);
+      return '<div>' + fecha(a.at) + ' · <b>' + esc(a.por) + '</b> · ' + esc(a.accion) + det + '</div>';
+    }).join('') || 'Sin movimientos.';
+  }
+  function cargar() { return api('GET').then(pintar).catch(function (e) { msg(e.message, 'err'); }); }
+  $('#alta').addEventListener('submit', function (ev) {
+    ev.preventDefault(); var f = new FormData(ev.target);
+    api('POST', { correo: f.get('correo'), nombre: f.get('nombre'), rol: f.get('rol') })
+      .then(function () { ev.target.reset(); msg('Usuario agregado. Ya puede ingresar con su cuenta de Microsoft.', 'ok'); return cargar(); })
+      .catch(function (e) { msg(e.message, 'err'); });
+  });
+  $('#filas').addEventListener('change', function (ev) {
+    if (ev.target.dataset.acc !== 'rol') return;
+    var id = ev.target.closest('tr').dataset.id;
+    api('PATCH', { id: id, rol: ev.target.value }).then(function () { msg('Rol actualizado.', 'ok'); return cargar(); }).catch(function (e) { msg(e.message, 'err'); cargar(); });
+  });
+  $('#filas').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var tr = b.closest('tr'); var id = tr.dataset.id;
+    if (b.dataset.acc === 'activo') {
+      var activar = b.textContent.trim() === 'Activar';
+      api('PATCH', { id: id, activo: activar }).then(function () { msg(activar ? 'Usuario activado.' : 'Usuario desactivado: su sesión se cierra de inmediato.', 'ok'); return cargar(); }).catch(function (e) { msg(e.message, 'err'); });
+    } else if (b.dataset.acc === 'eliminar') {
+      if (!confirm('¿Eliminar a ' + id + '? Ya no podrá ingresar.')) return;
+      api('DELETE', { id: id }).then(function () { msg('Usuario eliminado.', 'ok'); return cargar(); }).catch(function (e) { msg(e.message, 'err'); });
+    }
+  });
+  cargar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+﻿Title;IDK;Codigo;Zona;Formato;TieneKFC;JefeZonal;Subgerencia;CorreoEncargado;Activo
+Paseo Tenderini;T001;t001;Santiago Centro;Local Calle;No;Claudio López;Carolina Catalán;;Si
+Paseo Phillips;T002;t002;Santiago Centro;Local Calle;Si;Claudio López;Carolina Catalán;;Si
+Matias Cousiño;T003;t003;Santiago Centro;Local Calle;Si;Claudio López;Carolina Catalán;;Si
+Lider Plaza Maipu;T004;t004;Santiago Poniente;Patio de Comidas;No;Danitza Navarro;Carolina Catalán;;Si
+Terminal Puerto Montt;T005;t005;Sur;Terminal de Buses;No;Yohana Cortés;Miguel Pinto;;Si
+Paseo Rotonda;T006;t006;Sur;Patio de Comidas;No;Yohana Cortés;Miguel Pinto;;Si
+Paseo Paloma;T007;t007;Sur;Patio de Comidas;No;Yohana Cortés;Miguel Pinto;;Si
+Portal El Belloto;T008;t008;V Interior;Patio de Comidas;Si;Khristian Castro;Carolina Catalán;;Si
+Mall Puerta del Mar La Serena;T009;t009;Norte;Patio de Comidas;No;Carla Gianinni;Carolina Catalán;;Si
+Arauco Quilicura;T010;t010;Santiago Norte;Patio de Comidas;Si;Paulina Lobos;Carolina Catalán;;Si
+Arauco San Antonio;T011;t011;V Costa;Patio de Comidas;Si;Khristian Castro;Carolina Catalán;;Si
+Lider Las Rejas;T012;t012;Santiago Poniente;Patio de Comidas;Si;Daiaman Waez;Carolina Catalán;;Si
+Lider General Velasquez;T013;t013;Santiago Poniente;Local Calle;Si;Daiaman Waez;Carolina Catalán;;Si
+Mall Plaza Sur;T014;t014;Santiago Sur;Patio de Comidas;Si;Danitza Navarro;Carolina Catalán;;Si
+Lider Concepcion 1;T015;t015;Sur;Patio de Comidas;No;Karina Vasquez;Miguel Pinto;;Si
+Tottus San Felipe;T016;t016;V Interior;Supermercado;Si;Marcial Pino;Carolina Catalán;;Si
+Zona Franca Punta Arenas;T017;t017;Extremos Sur;Patio de Comidas;No;Marcial Pino;Carolina Catalán;;Si
+Lider Punta Arenas;T018;t018;Extremos Sur;Patio de Comidas;Si;Marcial Pino;Carolina Catalán;;Si
+Lider Los Andes;T019;t019;V Interior;Patio de Comidas;Si;Marcial Pino;Carolina Catalán;;Si
+Mall Plaza Norte;T020;t020;Santiago Norte;Patio de Comidas;Si;Paulina Lobos;Carolina Catalán;;Si
+Independencia Rancagua;T021;t021;Centro Sur;Local Calle;No;Roberto Girón;Miguel Pinto;;Si
+Terminal Rancagua;T022;t022;Centro Sur;Terminal de Buses;No;Roberto Girón;Miguel Pinto;;Si
+Arauco Maipu;T023;t023;Santiago Poniente;Patio de Comidas;Si;Danitza Navarro;Carolina Catalán;;Si
+Lider Chillan;T024;t024;Sur;Supermercado;No;Karina Vasquez;Miguel Pinto;;Si
+Paseo Costanera Pto. Montt;T025;t025;Sur;Patio de Comidas;Si;Yohana Cortés;Miguel Pinto;;Si
+Paseo Del Mar Pto. Montt;T026;t026;Sur;Patio de Comidas;Si;Yohana Cortés;Miguel Pinto;;Si
+Terminal Viña del Mar;T027;t027;V Costa;Terminal de Buses;No;Ingrid Leon;Carolina Catalán;;Si
+Mall Plaza Calama;T028;t028;Norte;Patio de Comidas;Si;Carla Gianinni;Carolina Catalán;;Si
+Mall Talca;T029;t029;Centro Sur;Patio de Comidas;Si;Cristian Verdugo;Miguel Pinto;;Si
+Lider Linares;T030;t030;Centro Sur;Patio de Comidas;Si;Cristian Verdugo;Miguel Pinto;;Si
+Arauco El Roble Chillan;T031;t031;Sur;Patio de Comidas;Si;Karina Vasquez;Miguel Pinto;;Si
+Mall Plaza Antofagasta;T032;t032;Norte;Patio de Comidas;Si;Carla Gianinni;Carolina Catalán;;Si
+Lider Antofagasta;T033;t033;Norte;Patio de Comidas;Si;Carla Gianinni;Carolina Catalán;;Si
+Espacio M;T034;t034;Santiago Centro;Patio de Comidas;Si;Claudio López;Carolina Catalán;;Si
+Lider Viña Alvarez;T035;t035;V Costa;Patio de Comidas;Si;Ingrid Leon;Carolina Catalán;;Si
+Tottus Viña Santa Julia;T036;t036;V Costa;Supermercado;No;Ingrid Leon;Carolina Catalán;;Si
+6 Oriente Talca;T037;t037;Centro Sur;Local Calle;No;Cristian Verdugo;Miguel Pinto;;Si
+Mall Melipilla;T038;t038;Santiago Poniente;Patio de Comidas;Si;Khristian Castro;Carolina Catalán;;Si
+Lider Recoleta;T039;t039;Santiago Norte;Supermercado;No;Paulina Lobos;Carolina Catalán;;Si
+Lider Viña 15 Norte;T040;t040;V Costa;Patio de Comidas;Si;Ingrid Leon;Carolina Catalán;;Si
+Arauco Exposicion;T041;t041;Santiago Poniente;Patio de Comidas;No;Paulina Lobos;Carolina Catalán;;Si
+Portal Exposicion;T042;t042;Santiago Poniente;Patio de Comidas;No;Paulina Lobos;Carolina Catalán;;Si
+Florida Center;T043;t043;Santiago Sur;Patio de Comidas;Si;Lissette Romero;Carolina Catalán;;Si
+Paris Temuco;T044;t044;Sur;Patio de Comidas;Si;Camila Catalán;Miguel Pinto;;Si
+Portal Osorno;T045;t045;Sur;Patio de Comidas;Si;Camila Catalán;Miguel Pinto;;Si
+Lider Gran Avenida;T046;t046;Santiago Sur;Patio de Comidas;No;Lissette Romero;Carolina Catalán;;Si
+Intermodal La Cisterna;T047;t047;Santiago Sur;Patio de Comidas;Si;Lissette Romero;Carolina Catalán;;Si
+Jumbo Puente Alto;T048;t048;Santiago Sur;Patio de Comidas;No;Jorge Fernandez;Carolina Catalán;;Si
+Lider Puente Alto;T049;t049;Santiago Sur;Patio de Comidas;No;Jorge Fernandez;Carolina Catalán;;Si
+Mall Plaza Alameda;T050;t050;Santiago Poniente;Patio de Comidas;Si;Daiaman Waez;Carolina Catalán;;Si
+Mall Plaza Oeste;T051;t051;Santiago Poniente;Patio de Comidas;Si;Danitza Navarro;Carolina Catalán;;Si
+12 Oriente Talca;T052;t052;Centro Sur;Local Calle;No;Cristian Verdugo;Miguel Pinto;;Si
+Avicola Puente;T053;t053;Santiago Centro;Local Calle;No;Claudio López;Carolina Catalán;;Si
+Open Plaza Ovalle;T054;t054;Norte;Patio de Comidas;No;Carla Gianinni;Carolina Catalán;;Si
+Tottus El Bosque;T055;t055;Santiago Sur;Patio de Comidas;Si;Lissette Romero;Carolina Catalán;;Si
+Mall Plaza Vespucio 2;T056;t056;Santiago Sur;Patio de Comidas;Si;Lissette Romero;Carolina Catalán;;Si
+Lider El Belloto;T057;t057;V Interior;Supermercado;No;Khristian Castro;Carolina Catalán;;Si
+Lider San Pablo;T058;t058;Santiago Poniente;Supermercado;No;Daiaman Waez;Carolina Catalán;;Si
+Arauco Estacion San Borja;T059;t059;Santiago Poniente;Patio de Comidas;Si;Paulina Lobos;Carolina Catalán;;Si
+Lider Rancagua;T060;t060;Centro Sur;Supermercado;No;Roberto Girón;Miguel Pinto;;Si
+Paseo Chiloe;T061;t061;Sur;Patio de Comidas;Si;Yohana Cortés;Miguel Pinto;;Si
+Arauco Buenaventura;T062;t062;Santiago Norte;Patio de Comidas;Si;Marcial Pino;Carolina Catalán;;Si
+Arauco Coronel;T063;t063;Sur;Patio de Comidas;Si;Karina Vasquez;Miguel Pinto;;Si
+Mall Vivo San Fernando;T064;t064;Centro Sur;Patio de Comidas;Si;Roberto Girón;Miguel Pinto;;Si
+Mall Las Americas Rancagua;T065;t065;Centro Sur;Patio de Comidas;No;Roberto Girón;Miguel Pinto;;Si
+Outlet La Fabrica;T066;t066;Santiago Centro;Patio de Comidas;Si;Jorge Fernandez;Carolina Catalán;;Si
+Terminal Valdivia;T067;t067;Sur;Terminal de Buses;No;Camila Catalán;Miguel Pinto;;Si
+Mall Vivo El Centro;T068;t068;Santiago Centro;Patio de Comidas;Si;Claudio López;Carolina Catalán;;Si
+Mall Paseo Ross Valparaiso;T069;t069;V Costa;Patio de Comidas;Si;Ingrid Leon;Carolina Catalán;;Si
+Mid Mall Maipu;T070;t070;Santiago Poniente;Patio de Comidas;Si;Danitza Navarro;Carolina Catalán;;Si
+Mall Plaza Arica;T071;t071;Norte;Patio de Comidas;Si;Claudio López;Carolina Catalán;;Si
+Mall Patio Rancagua;T072;t072;Centro Sur;Patio de Comidas;Si;Roberto Girón;Miguel Pinto;;Si
+Lider Santa Amalia;T073;t073;Santiago Sur;Supermercado;Si;Jorge Fernandez;Carolina Catalán;;Si
+Mall Barrio Independencia;T074;t074;Santiago Norte;Patio de Comidas;Si;Paulina Lobos;Carolina Catalán;;Si
+Easton Mall Quilicura;T075;t075;Santiago Norte;Patio de Comidas;No;Marcial Pino;Carolina Catalán;;Si
+Easton Mall Temuco;T076;t076;Sur;Patio de Comidas;No;Camila Catalán;Miguel Pinto;;Si
+Mall Paseo Colina;T077;t077;Santiago Norte;Patio de Comidas;Si;Marcial Pino;Carolina Catalán;;Si
+Mall Quilpue;T078;t078;V Interior;Patio de Comidas;Si;Khristian Castro;Carolina Catalán;;Si
+Paseo Costanera Pto. Montt 2;T079;t079;Sur;Patio de Comidas;Si;Yohana Cortés;Miguel Pinto;;Si
+Pedro de Valdivia;T080;t080;Santiago Centro;Local Calle;Si;Daiaman Waez;Carolina Catalán;;Si
+Valdivia Plaza de los Rios;T081;t081;Sur;Patio de Comidas;Si;Camila Catalán;Miguel Pinto;;Si
+Mall Paseo San Bernardo;T082;t082;Santiago Sur;Patio de Comidas;Si;Danitza Navarro;Carolina Catalán;;Si
+Talca Sur;T083;t083;Centro Sur;Patio de Comidas;No;Cristian Verdugo;Miguel Pinto;;Si
+Mall Plaza Copiapo;T084;t084;Norte;Patio de Comidas;Si;Carla Gianinni;Carolina Catalán;;Si
+Mall Plaza Los Angeles;T085;t085;Sur;Patio de Comidas;Si;Karina Vasquez;Miguel Pinto;;Si
+Paseo Valdivia;T086;t086;Sur;Patio de Comidas;No;Camila Catalán;Miguel Pinto;;Si
+El Llano;T087;t087;Santiago Sur;Local Calle;Si, Delivery;Lissette Romero;Carolina Catalán;;Si
+Pajaritos;T088;t088;Santiago Poniente;Local Calle;;Danitza Navarro;Carolina Catalán;;Si
+Lider Cordillera;T089;t089;Santiago Sur;Supermercado;Si;Jorge Fernandez;Carolina Catalán;;Si
+Portal Centro Talca;T090;t090;Centro Sur;Patio de Comidas;Si;Cristian Verdugo;Miguel Pinto;;Si
+Mall Vivo Coquimbo;T091;t091;Norte;Patio de Comidas;Si;Carla Gianinni;Carolina Catalán;;Si
+Mall Curico;T092;t092;Centro Sur;Patio de Comidas;Si;Cristian Verdugo;Miguel Pinto;;Si
+Mall Del Centro Concepcion;T093;t093;Sur;Patio de Comidas;Si;Karina Vasquez;Miguel Pinto;;Si
+10 de Julio;T094;t094;Santiago Centro;Local Calle;No;Daiaman Waez;Carolina Catalán;;Si
+Costanera Center;T095;t095;Santiago Centro;Patio de Comidas;Si;Daiaman Waez;Carolina Catalán;;Si
+Gran Avenida 2;T096;t096;Santiago Sur;Local Calle;Si;Lissette Romero;Carolina Catalán;;Si
+Macul;T097;t097;Santiago Sur;Local Calle;No;Jorge Fernandez;Carolina Catalán;;Si
+Mall Plaza Iquique;T098;t098;Norte;Patio de Comidas;Si;Roberto Girón;Miguel Pinto;;Si
+Outlet Viña;T099;t099;V Costa;Patio de Comidas;Si;Ingrid Leon;Carolina Catalán;;Si
+Mall Plaza El Trebol;T100;t100;Sur;Patio de Comidas;Si;Karina Vasquez;Miguel Pinto;;Si
+Balmaceda La Serena;T101;t101;Norte;Local Calle;Si;Carla Gianinni;Carolina Catalán;;Si
+La Calera;T102;t102;V Interior;Patio de Comidas;Si;Khristian Castro;Carolina Catalán;;Si

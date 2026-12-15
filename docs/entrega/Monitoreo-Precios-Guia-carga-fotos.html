@@ -1,0 +1,76 @@
+<!doctype html><html lang=es><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Monitoreo de Precios · Carga de fotos</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:32px auto;padding:0 16px;color:#141820;line-height:1.55;font-size:15px}h1{font-size:26px;border-bottom:3px solid #1c4f8f;padding-bottom:8px}h2{font-size:21px;margin-top:36px;color:#1c4f8f;border-bottom:1px solid #dde2e9;padding-bottom:4px}h3{font-size:17px;margin-top:24px}code{background:#f3f5f8;padding:1px 5px;border-radius:4px;font-size:13px}pre{background:#f3f5f8;border:1px solid #dde2e9;border-radius:8px;padding:12px;overflow-x:auto;font-size:13px;line-height:1.4}pre code{background:none;padding:0}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #dde2e9;padding:6px 10px;text-align:left;vertical-align:top}th{background:#e6eef8}blockquote{border-left:4px solid #1c4f8f;margin:12px 0;padding:4px 14px;background:#f7f8fa}@media print{body{margin:0;max-width:none}pre{white-space:pre-wrap}}</style></head><body><h1>Cómo subir las fotos a SharePoint</h1>
+<p>Guía para coordinadoras y locales. Sitio: <strong><a href="https://tarragonachile.sharepoint.com/sites/Menu_tiendas">https://tarragonachile.sharepoint.com/sites/Menu_tiendas</a></strong>
+Biblioteca <strong>Documentos</strong> → carpeta <strong>Monitoreo de Precios</strong>.</p>
+<h2>1. Una carpeta por semana</h2>
+<p>Dentro de <code>Monitoreo de Precios</code> se crea <strong>una carpeta por semana</strong> con la fecha del <strong>lunes</strong> de esa semana:</p>
+<pre><code>Monitoreo de Precios/
+├── 2026-11-09/        ← semana del lunes 9 de noviembre de 2026
+├── 2026-11-16/
+└── 2026-11-23/
+</code></pre>
+<p>Formato recomendado: <code>AAAA-MM-DD</code>. También se acepta <code>Semana 9 Noviembre</code>, como en el piloto.</p>
+<h2>2. Nombre de cada foto</h2>
+<pre><code>&lt;marca&gt;_&lt;local&gt;_&lt;tipo&gt;_&lt;n&gt;.jpg
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Valores</th>
+<th>¿Obligatorio?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>marca</td>
+<td><code>kfc</code> (competencia) · <code>tarra</code> (nuestras TV de menú)</td>
+<td>Sí. Si falta, Claude reconoce la marca en la foto</td>
+</tr>
+<tr>
+<td>local</td>
+<td>Nombre del local Tarragona <strong>sin espacios ni tildes</strong> (<code>liderpuentealto</code>) o su código IDK (<code>t045</code>)</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>tipo</td>
+<td><code>menu</code> (TV de menú) · <code>lienzo</code> · <code>promo</code> · <code>totem</code></td>
+<td>No: si falta, Claude lo reconoce</td>
+</tr>
+<tr>
+<td>n</td>
+<td>1, 2, 3… cuando hay varias fotos del mismo tipo</td>
+<td>No</td>
+</tr>
+</tbody></table>
+<p>Ejemplos para el local Lider Puente Alto:</p>
+<pre><code>2026-11-09/
+├── kfc_liderpuentealto_menu_1.jpg      TV de menú KFC (primera pantalla)
+├── kfc_liderpuentealto_menu_2.jpg      TV de menú KFC (segunda pantalla)
+├── kfc_liderpuentealto_lienzo.jpg      lienzo / panel de promociones KFC
+├── kfc_liderpuentealto_promo_1.jpg     afiche o promoción KFC
+├── tarra_liderpuentealto_menu_1.jpg    TV de menú Tarragona del mismo local
+└── tarra_liderpuentealto_menu_2.jpg
+</code></pre>
+<p>Mayúsculas, guiones o espacios dan igual: <code>KFC_Lider-Puente-Alto_Menu_1.JPG</code> también sirve.</p>
+<h2>3. Alternativa sin renombrar (más cómoda desde el celular)</h2>
+<p>Renombrar fotos en el teléfono cuesta. Se puede subir <strong>sin cambiar el nombre</strong> si se usan carpetas:</p>
+<pre><code>2026-11-09/
+└── Lider Puente Alto/
+    ├── kfc/
+    │   ├── IMG_4511.jpg
+    │   └── IMG_4512.jpg
+    └── tarra/
+        └── IMG_4513.jpg
+</code></pre>
+<p>El sistema toma el local y la marca de las carpetas. Las dos formas pueden convivir en la misma semana.</p>
+<h2>4. Recomendaciones para la foto</h2>
+<ul>
+<li>De frente a la pantalla, que se vea completa y sin cortes; si son varias pantallas, una foto por pantalla.</li>
+<li>Evitar reflejos (cambiar el ángulo) y fotos de lejos: la letra chica de los precios debe leerse.</li>
+<li>No reenviar fotos de semanas anteriores: el sistema las detecta y el local queda como &quot;Replicó foto&quot; en la Auditoría.</li>
+<li>Formatos aceptados: JPG, PNG, WEBP y HEIC (iPhone).</li>
+</ul>
+<h2>5. ¿Qué pasa después?</h2>
+<p>Un editor aprieta <strong>Procesar fotos SharePoint</strong> en el dashboard (o se ejecuta solo el lunes, si está activado).
+Antes puede usar <strong>Revisar carpeta</strong>, que muestra cómo se interpretó cada archivo (marca, local, tipo) y avisa los nombres que no se reconocen.
+Si se suben fotos tarde, basta con volver a procesar: solo se leen las fotos nuevas.</p>
+</body></html>

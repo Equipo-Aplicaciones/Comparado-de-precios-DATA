@@ -1,0 +1,14 @@
+# Se publica por el túnel de Cloudflare existente (contenedor reportes-tunnel):
+# en Cloudflare → Networks → Tunnels → Public Hostname: monitorprecios.tarrainnova.cloud → http://localhost:3100
+services:
+  app:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/data
+      # Planilla "Equivalencias KFC vs Tarragona" del área Comercial (.xlsx, hoja Equivalencias): pares y precio Tarragona.
+      # Para actualizarla, reemplazar el archivo en ./planilla (se toma el .xlsx más reciente con la hoja Equivalencias).
+      - ./planilla:/app/planilla:ro
+    ports:
+      - "127.0.0.1:3100:3100"
+    restart: unless-stopped

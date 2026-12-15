@@ -1,0 +1,223 @@
+<!doctype html><html lang=es><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Monitoreo de Precios · Paso a paso</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:32px auto;padding:0 16px;color:#141820;line-height:1.55;font-size:15px}h1{font-size:26px;border-bottom:3px solid #1c4f8f;padding-bottom:8px}h2{font-size:21px;margin-top:36px;color:#1c4f8f;border-bottom:1px solid #dde2e9;padding-bottom:4px}h3{font-size:17px;margin-top:24px}code{background:#f3f5f8;padding:1px 5px;border-radius:4px;font-size:13px}pre{background:#f3f5f8;border:1px solid #dde2e9;border-radius:8px;padding:12px;overflow-x:auto;font-size:13px;line-height:1.4}pre code{background:none;padding:0}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #dde2e9;padding:6px 10px;text-align:left;vertical-align:top}th{background:#e6eef8}blockquote{border-left:4px solid #1c4f8f;margin:12px 0;padding:4px 14px;background:#f7f8fa}@media print{body{margin:0;max-width:none}pre{white-space:pre-wrap}}</style></head><body><h1>Paso a paso: configuración, app de captura y automatización</h1>
+<p>Flujo final recomendado:</p>
+<pre><code>Local (celular)                 Power Automate                 SharePoint Menu_tiendas                  Servidor (VPS)
+App &quot;Monitoreo de Precios&quot;  →   &quot;Monitoreo - Subir foto&quot;   →   Documentos/Monitoreo de Precios/    →   todos los días 21:00: lee fotos nuevas
+elige local, marca, tipo,       arma nombre y carpeta          2026-11-09/kfc_t045_menu_2_143205.jpg    lunes 07:00: cierra la semana anterior
+pantalla y toma la foto         de la semana                                                            + botón manual en el dashboard
+</code></pre>
+<hr>
+<h2>Parte A. Completar el <code>.env</code></h2>
+<h3>A1. Crear el archivo</h3>
+<pre><code class="language-bash">cd /opt/monitor-precios
+cp .env.example .env
+chmod 600 .env
+nano .env
+</code></pre>
+<h3>A2. <code>SESSION_SECRET</code></h3>
+<pre><code class="language-bash">openssl rand -hex 32
+</code></pre>
+<p>Pegar el resultado: <code>SESSION_SECRET=4f9c…</code> (64 caracteres).</p>
+<h3>A3. <code>ANTHROPIC_API_KEY</code></h3>
+<ol>
+<li>Entrar a <a href="https://console.anthropic.com">https://console.anthropic.com</a> → <strong>Settings → Workspaces</strong> → crear un workspace <code>Monitoreo de Precios</code> (separa el costo del comparador).</li>
+<li><strong>Settings → Limits</strong> del workspace: fijar un <strong>tope de gasto mensual</strong> (ej. US$60).</li>
+<li><strong>API Keys → Create Key</strong> en ese workspace → copiar (se muestra una sola vez): <code>ANTHROPIC_API_KEY=sk-ant-…</code></li>
+<li>Dejar <code>ANTHROPIC_MODEL=claude-opus-5-5</code>, <code>ANTHROPIC_EFFORT=high</code>, <code>ANTHROPIC_FALLBACKS=default</code>, <code>LECTURA_ZOOM=si</code>.</li>
+</ol>
+<h3>A4. Datos de Microsoft Graph (<code>GRAPH_*</code>)</h3>
+<p>El servidor entra a SharePoint <strong>como aplicación</strong> (sin usuario), por eso necesita <strong>permisos de aplicación</strong>.
+Si la conexión que ya tienen es un login de usuarios (como la del portal de reportes, <code>ENTRA_*</code>), <strong>no sirve</strong>: usa permisos delegados.
+Recomendado: un registro de aplicación propio para esto.</p>
+<ol>
+<li><a href="https://entra.microsoft.com">https://entra.microsoft.com</a> → <strong>Aplicaciones → Registros de aplicaciones → Nuevo registro</strong><ul>
+<li>Nombre: <code>Monitoreo de Precios - lector SharePoint</code> · Cuentas: solo este directorio · sin URI de redirección → <strong>Registrar</strong>.</li>
+</ul>
+</li>
+<li>En <strong>Información general</strong> copiar:<ul>
+<li><em>Id. de directorio (inquilino)</em> → <code>GRAPH_TENANT_ID=</code></li>
+<li><em>Id. de aplicación (cliente)</em> → <code>GRAPH_CLIENT_ID=</code></li>
+</ul>
+</li>
+<li><strong>Certificados y secretos → Nuevo secreto de cliente</strong> (vigencia 12 o 24 meses; anotar la fecha de vencimiento) → copiar el <strong>Valor</strong> (no el Id.) → <code>GRAPH_CLIENT_SECRET=</code></li>
+<li><strong>Permisos de API → Agregar un permiso → Microsoft Graph → Permisos de aplicación → <code>Sites.Selected</code></strong> → <strong>Conceder consentimiento de administrador</strong>.</li>
+<li>Dar permiso de <strong>lectura solo al sitio Menu_tiendas</strong> (lo hace un administrador de SharePoint/M365). Con PnP PowerShell:<pre><code class="language-powershell">Connect-PnPOnline -Url https://tarragonachile.sharepoint.com/sites/Menu_tiendas -Interactive -ClientId &lt;app-de-admin-PnP&gt;
+Grant-PnPAzureADAppSitePermission -AppId &lt;GRAPH_CLIENT_ID&gt; -DisplayName &quot;Monitoreo de Precios&quot; -Site https://tarragonachile.sharepoint.com/sites/Menu_tiendas -Permissions Read
+</code></pre>
+O con Graph Explorer (admin con <code>Sites.FullControl.All</code>):<pre><code>GET  https://graph.microsoft.com/v1.0/sites/tarragonachile.sharepoint.com:/sites/Menu_tiendas      → copiar &quot;id&quot;
+POST https://graph.microsoft.com/v1.0/sites/{id}/permissions
+     {&quot;roles&quot;:[&quot;read&quot;],&quot;grantedToIdentities&quot;:[{&quot;application&quot;:{&quot;id&quot;:&quot;&lt;GRAPH_CLIENT_ID&gt;&quot;,&quot;displayName&quot;:&quot;Monitoreo de Precios&quot;}}]}
+</code></pre>
+(Más simple pero más amplio: <code>Sites.Read.All</code>, que lee <strong>todos</strong> los sitios. Evitarlo si se puede.)</li>
+</ol>
+<h3>A5. Ubicación en SharePoint</h3>
+<pre><code>SP_HOSTNAME=tarragonachile.sharepoint.com
+SP_SITE_PATH=/sites/Menu_tiendas
+SP_LIBRARY=                      ← vacío si es la biblioteca &quot;Documentos&quot; (URL .../Shared%20Documents)
+SP_FOLDER=Monitoreo de Precios
+</code></pre>
+<p>En el sitio, <strong>Documentos → Nuevo → Carpeta → <code>Monitoreo de Precios</code></strong>. Si la biblioteca tiene otro nombre (ej. &quot;Fotos Menu&quot;), ponerlo en <code>SP_LIBRARY</code>.</p>
+<h3>A6. Comportamiento</h3>
+<pre><code>PRECIO_TARRAGONA=planilla        ← &quot;fotos&quot; solo cuando Data lo apruebe
+AUTO_PROCESAR=lunes 07:00, diario 21:00
+LECTURA_PARALELO=3
+</code></pre>
+<h3>A7. Probar y levantar</h3>
+<pre><code class="language-bash">sudo chown -R 1000:1000 data
+docker compose build
+docker compose run --rm app node scripts/probar-conexiones.js     # debe terminar en &quot;Todo listo.&quot;
+docker compose up -d
+curl -s http://127.0.0.1:3100/health                              # {&quot;ok&quot;:true}
+docker compose exec app node usuarios.js agregar jmcatellani editor &quot;Juan Martín Catellani&quot;
+</code></pre>
+<h3>A8. Publicar</h3>
+<p>Cloudflare → <strong>Networks → Tunnels →</strong> túnel existente → <strong>Public Hostname → Add</strong>: <code>monitor</code> · <code>tarrainnova.cloud</code> · HTTP · <code>localhost:3100</code>.
+Revisar en <strong>DNS → Records</strong> que no haya un registro A viejo con ese nombre. Abrir <a href="https://monitor.tarrainnova.cloud">https://monitor.tarrainnova.cloud</a>.</p>
+<hr>
+<h2>Parte B. App de captura en Power Apps</h2>
+<p>Licencias: usa solo conectores <strong>estándar</strong> (SharePoint, Power Apps, Office 365 Users), incluidos en la mayoría de las licencias Microsoft 365 empresariales. Verificar con TI que los usuarios de locales tengan Power Apps habilitado.</p>
+<h3>B1. Lista &quot;Locales Monitoreo&quot; en SharePoint</h3>
+<ol>
+<li>Sitio Menu_tiendas → <strong>Nuevo → Lista → Desde CSV</strong> → subir <code>docs/locales-powerapps.csv</code> (102 locales; separador <code>;</code>).</li>
+<li>Dejar <strong>todas las columnas como texto</strong> (las fórmulas de abajo comparan <code>&quot;Si&quot;</code> / <code>&quot;No&quot;</code>). <code>CorreoEncargado</code>: correo de quien saca la foto en ese local (opcional).</li>
+<li>Completar <code>CorreoEncargado</code> para que la app abra con el local ya elegido.</li>
+</ol>
+<p><code>Codigo</code> (t001…t102) es lo que va en el nombre del archivo: no tiene tildes ni espacios y el servidor lo reconoce.</p>
+<h3>B2. Flujo &quot;Monitoreo - Subir foto&quot; (Power Automate)</h3>
+<p>Crearlo con una <strong>cuenta de servicio</strong> (ej. <a href="mailto:monitoreo@tarragona.cl">monitoreo@tarragona.cl</a>) con permiso de edición en la carpeta: los locales <strong>no</strong> necesitan permiso de escritura en SharePoint, el flujo escribe con la conexión de esa cuenta.</p>
+<ol>
+<li><a href="https://make.powerautomate.com">https://make.powerautomate.com</a> → <strong>Crear → Flujo de nube instantáneo</strong> → desencadenador <strong>Power Apps (V2)</strong>.</li>
+<li>Entradas del desencadenador, <strong>en este orden</strong>:<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Nombre</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Archivo</td>
+<td><code>Foto</code></td>
+</tr>
+<tr>
+<td>Texto</td>
+<td><code>Codigo</code> (ej. t045)</td>
+</tr>
+<tr>
+<td>Texto</td>
+<td><code>Marca</code> (kfc / tarra)</td>
+</tr>
+<tr>
+<td>Texto</td>
+<td><code>Tipo</code> (menu / lienzo / promo / totem)</td>
+</tr>
+<tr>
+<td>Número</td>
+<td><code>Pantalla</code></td>
+</tr>
+</tbody></table>
+</li>
+<li><strong>Redactar</strong> · nombre <code>AhoraChile</code>:<pre><code>convertFromUtc(utcNow(), &#39;Pacific SA Standard Time&#39;)
+</code></pre>
+</li>
+<li><strong>Redactar</strong> · nombre <code>Lunes</code> (lunes de la semana actual):<pre><code>formatDateTime(addDays(outputs(&#39;AhoraChile&#39;), mul(-1, mod(add(dayOfWeek(outputs(&#39;AhoraChile&#39;)), 6), 7))), &#39;yyyy-MM-dd&#39;)
+</code></pre>
+</li>
+<li><strong>Redactar</strong> · nombre <code>NombreArchivo</code>:<pre><code>concat(toLower(triggerBody()?[&#39;text_1&#39;]), &#39;_&#39;, toLower(triggerBody()?[&#39;text&#39;]), &#39;_&#39;, toLower(triggerBody()?[&#39;text_2&#39;]), &#39;_&#39;, string(triggerBody()?[&#39;number&#39;]), &#39;_&#39;, formatDateTime(outputs(&#39;AhoraChile&#39;), &#39;HHmmss&#39;), &#39;.jpg&#39;)
+</code></pre>
+(Los nombres internos <code>text</code>, <code>text_1</code>… dependen del orden en que se crearon las entradas: elegirlos desde <strong>Contenido dinámico</strong> en vez de escribirlos.)
+Resultado: <code>kfc_t045_menu_2_143205.jpg</code>. La hora al final evita que una segunda foto de la misma pantalla reemplace a la primera.</li>
+<li><strong>SharePoint → Crear archivo</strong>:<ul>
+<li>Dirección del sitio: <code>Menu_tiendas</code></li>
+<li>Ruta de la carpeta: <code>/Shared Documents/Monitoreo de Precios/@{outputs(&#39;Lunes&#39;)}</code> (en la biblioteca &quot;Documentos&quot; la ruta interna es <code>Shared Documents</code>)</li>
+<li>Nombre de archivo: <code>@{outputs(&#39;NombreArchivo&#39;)}</code></li>
+<li>Contenido del archivo: <strong>Foto</strong> (contenido del archivo del desencadenador)
+La carpeta de la semana se crea sola la primera vez. Probar el flujo una vez para confirmarlo.</li>
+</ul>
+</li>
+<li><strong>Responder a una aplicación o flujo de Power Apps</strong> → salida Texto <code>archivo</code> = <code>@{outputs(&#39;NombreArchivo&#39;)}</code>.</li>
+<li>Guardar.</li>
+</ol>
+<h3>B3. La app (lienzo, formato teléfono)</h3>
+<p><a href="https://make.powerapps.com">https://make.powerapps.com</a> → <strong>Crear → Aplicación de lienzo en blanco → Teléfono</strong> → nombre <code>Monitoreo de Precios</code>.</p>
+<p><strong>Datos:</strong> agregar la lista <code>Locales Monitoreo</code>, el conector <strong>Office 365 Users</strong> y el flujo (<strong>Power Automate → Agregar flujo → Monitoreo - Subir foto</strong>).</p>
+<p><strong>App.OnStart</strong></p>
+<pre><code>Set(varMiLocal, LookUp(&#39;Locales Monitoreo&#39;, CorreoEncargado = User().Email));
+ClearCollect(colEnviadas, Blank())
+</code></pre>
+<p><strong>Pantalla única: controles</strong></p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Propiedades</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ddLocal</code> (Cuadro combinado)</td>
+<td>Items: <code>Filter(&#39;Locales Monitoreo&#39;, Activo = &quot;Si&quot;)</code> · DisplayFields: <code>[&quot;Title&quot;]</code> · SearchFields: <code>[&quot;Title&quot;,&quot;IDK&quot;]</code> · DefaultSelectedItems: <code>If(!IsBlank(varMiLocal), [varMiLocal])</code></td>
+</tr>
+<tr>
+<td><code>rdMarca</code> (Radio)</td>
+<td>Items: <code>If(ddLocal.Selected.TieneKFC = &quot;Si&quot;, [&quot;KFC&quot;,&quot;Tarragona&quot;], [&quot;Tarragona&quot;])</code> · Default: <code>&quot;KFC&quot;</code></td>
+</tr>
+<tr>
+<td><code>rdTipo</code> (Radio)</td>
+<td>Items: <code>[&quot;Pantalla de menú&quot;,&quot;Lienzo&quot;,&quot;Promoción&quot;,&quot;Tótem&quot;]</code> · Default: <code>&quot;Pantalla de menú&quot;</code></td>
+</tr>
+<tr>
+<td><code>ddPantalla</code> (Desplegable)</td>
+<td>Items: <code>[1,2,3,4,5,6,7,8]</code> · Visible: <code>rdTipo.Selected.Value = &quot;Pantalla de menú&quot;</code></td>
+</tr>
+<tr>
+<td><code>addFoto</code> (<strong>Agregar imagen</strong>, no &quot;Cámara&quot;)</td>
+<td>abre la cámara nativa del teléfono, con resolución completa (el control Cámara saca fotos de baja resolución y la letra chica no se lee)</td>
+</tr>
+<tr>
+<td><code>lblAyuda</code> (Etiqueta)</td>
+<td>Text: <code>&quot;Foto de frente, pantalla completa y sin reflejos. Una foto por pantalla.&quot;</code></td>
+</tr>
+<tr>
+<td><code>btnEnviar</code> (Botón)</td>
+<td>DisplayMode: <code>If(IsBlank(ddLocal.Selected) Or IsBlank(addFoto.Media), DisplayMode.Disabled, DisplayMode.Edit)</code></td>
+</tr>
+</tbody></table>
+<p><strong>btnEnviar.OnSelect</strong></p>
+<pre><code>Set(varEnviando, true);
+Set(varRes,
+  &#39;Monitoreo-Subirfoto&#39;.Run(
+    { file: { name: &quot;foto.jpg&quot;, contentBytes: addFoto.Media } },
+    ddLocal.Selected.Codigo,
+    If(rdMarca.Selected.Value = &quot;KFC&quot;, &quot;kfc&quot;, &quot;tarra&quot;),
+    Switch(rdTipo.Selected.Value, &quot;Pantalla de menú&quot;, &quot;menu&quot;, &quot;Lienzo&quot;, &quot;lienzo&quot;, &quot;Promoción&quot;, &quot;promo&quot;, &quot;totem&quot;),
+    If(rdTipo.Selected.Value = &quot;Pantalla de menú&quot;, ddPantalla.Selected.Value, 0)
+  )
+);
+Collect(colEnviadas, { Hora: Now(), Detalle: rdMarca.Selected.Value &amp; &quot; · &quot; &amp; rdTipo.Selected.Value &amp; If(rdTipo.Selected.Value = &quot;Pantalla de menú&quot;, &quot; &quot; &amp; ddPantalla.Selected.Value, &quot;&quot;) });
+Set(varEnviando, false);
+Notify(&quot;Foto enviada ✔ &quot; &amp; varRes.archivo, NotificationType.Success);
+Reset(addFoto);
+If(rdTipo.Selected.Value = &quot;Pantalla de menú&quot;, Reset(ddPantalla); Select(ddPantalla))
+</code></pre>
+<p>(Reemplazar <code>&#39;Monitoreo-Subirfoto&#39;</code> por el nombre exacto con que aparece el flujo en la app.)</p>
+<p><strong>galEnviadas</strong> (Galería vertical): Items <code>SortByColumns(colEnviadas, &quot;Hora&quot;, SortOrder.Descending)</code>, muestra lo enviado en la sesión, para que el local vea qué pantallas ya fotografió.</p>
+<h3>B4. Publicar la app a los locales</h3>
+<ol>
+<li><strong>Archivo → Guardar → Publicar</strong>.</li>
+<li><strong>Compartir</strong> con un grupo de Microsoft 365 / seguridad (ej. <code>Locales Tarragona</code>), rol Usuario. Al compartir, aceptar que use la conexión del flujo.</li>
+<li>Los locales instalan <strong>Power Apps</strong> (App Store / Google Play), entran con su cuenta @tarragona.cl y la app aparece en la lista. Opcional: agregarla como pestaña en Teams.</li>
+<li>Prueba piloto con 3 locales una semana antes de abrirla a todos.</li>
+</ol>
+<hr>
+<h2>Parte C. Automatización y seguimiento</h2>
+<ol>
+<li><strong>Servidor</strong>: <code>AUTO_PROCESAR=lunes 07:00, diario 21:00</code>. Cada noche se leen las fotos nuevas de la semana (el dashboard queda al día); el lunes se cierra la semana anterior con los textos borrador. El botón queda para casos puntuales.</li>
+<li><strong>Recordatorio a locales (opcional, Power Automate programado, miércoles 12:00)</strong>:<ul>
+<li><em>SharePoint → Obtener archivos (solo propiedades)</em> de <code>Monitoreo de Precios/&lt;lunes&gt;</code> → extraer el código del nombre (<code>split(Name,&#39;_&#39;)[1]</code>).</li>
+<li><em>SharePoint → Obtener elementos</em> de <code>Locales Monitoreo</code> con <code>Activo = Si</code> y <code>TieneKFC = Si</code>.</li>
+<li>Filtrar los locales cuyo <code>Codigo</code> no aparece → <em>Teams: Publicar mensaje</em> en el canal de operaciones o correo a <code>CorreoEncargado</code> / <code>JefeZonal</code>.</li>
+</ul>
+</li>
+<li><strong>Revisión semanal (editores)</strong>: lunes → página 4 (lecturas por revisar) → botón <strong>Solo redactar hallazgos y conclusiones</strong> → aprobar textos.</li>
+</ol>
+<h2>¿OneDrive o SharePoint?</h2>
+<p>Usar el <strong>sitio SharePoint <code>Menu_tiendas</code></strong>, no el OneDrive personal de alguien: el OneDrive depende de una persona (si se va, se pierde), y para que el servidor lo lea habría que darle permiso sobre los archivos de todos los usuarios (<code>Files.Read.All</code>), mucho más amplio que leer un sitio. Desde la app da lo mismo para el local: el flujo guarda donde corresponde.</p>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "monitor-precios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Monitoreo de Precios de la Competencia (Tarragona): dashboard + lectura de fotos desde SharePoint con Claude",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "preparar": "node scripts/preparar.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.8.0",
+    "sharp": "0.35.5"
+  }
+}

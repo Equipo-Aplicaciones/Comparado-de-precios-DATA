@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoreo de Precios · Ingresar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{--bg:#f6f4f2;--panel:#fff;--ink:#1d2228;--muted:#5f6872;--line:#e2dfdb;--tar:#c8102e;--bad:#b3122b}
+@media (prefers-color-scheme:dark){:root{--bg:#15181c;--panel:#1d2126;--ink:#ebedf0;--muted:#9aa3ad;--line:#2f353c;--tar:#ff5a6e;--bad:#ff6b7f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,sans-serif;padding:16px}
+main{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--tar);border-radius:10px;padding:24px;width:min(100%,360px);display:grid;gap:14px}
+h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:28px;margin:0;line-height:1.05}
+p{margin:0;color:var(--muted);font-size:14px}
+form{display:grid;gap:12px}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--tar);outline-offset:2px}
+button,.ms{font:600 15px Barlow,system-ui,sans-serif;border-radius:8px;padding:10px;cursor:pointer;text-align:center;text-decoration:none}
+button{background:var(--tar);color:#fff;border:0}
+.ms{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.ms:hover{border-color:var(--muted)}
+.ms svg{width:18px;height:18px;flex:none}
+.sep{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.sep::before,.sep::after{content:"";flex:1;border-top:1px solid var(--line)}
+.err{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Monitoreo de Precios</h1>
+  <p>Dashboard interno de Tarragona. Ingresa con tu cuenta corporativa de Microsoft 365.</p>
+  <p class="err" id="err" hidden></p>
+  <a class="ms" id="ms" href="/auth/microsoft" hidden>
+    <svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+    Ingresar con Microsoft
+  </a>
+  <div class="sep" id="sep" hidden>o con usuario y clave</div>
+  <form method="post" action="/login" id="clave" hidden>
+    <label for="usuario">Usuario<input id="usuario" name="usuario" autocomplete="username" required></label>
+    <label for="pw">Clave<input id="pw" name="clave" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Ingresar</button>
+  </form>
+</main>
+<script>
+(function () {
+  var errores = {
+    clave: 'Usuario o clave incorrectos.',
+    no_autorizado: 'Tu cuenta no tiene acceso al Monitoreo de Precios. Pídele acceso al área de Tecnología.',
+    dominio: 'Solo se puede ingresar con una cuenta corporativa de Tarragona.',
+    estado: 'El ingreso expiró o se abrió en otra pestaña. Vuelve a intentarlo.',
+    microsoft: 'Microsoft no completó el ingreso. Vuelve a intentarlo.',
+    token: 'No se pudo validar el ingreso con Microsoft. Vuelve a intentarlo.'
+  };
+  var e = new URLSearchParams(location.search).get('error');
+  if (e) { var el = document.getElementById('err'); el.textContent = errores[e] || errores.token; el.hidden = false; }
+  fetch('/auth/opciones', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
+    document.getElementById('ms').hidden = !o.microsoft;
+    document.getElementById('clave').hidden = !o.clave;
+    document.getElementById('sep').hidden = !(o.microsoft && o.clave);
+  }).catch(function () { document.getElementById('ms').hidden = false; });
+})();
+</script>
+</body>
+</html>
